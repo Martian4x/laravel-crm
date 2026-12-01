@@ -611,6 +611,76 @@ Note for whoever retires that host: its `.env` has `APP_ENV=local` and
 `APP_DEBUG=true` on a public site, which renders stack traces (including
 database credentials) to any visitor who triggers an error.
 
+### Serving assets to a phone on 3G (9.6.4)
+
+Most users open this CRM on a mobile link and pay for every byte. The
+audit behind 9.6.4 measured a cold dashboard load at roughly **1.1 MB**,
+and found two separate reasons for it in the server config alone.
+
+**nginx.conf has `gzip on` but leaves `gzip_types` commented out.** The
+built-in default for that directive is `text/html` and nothing else, so
+HTML was compressed and every byte of JavaScript, CSS and SVG went over
+the wire raw:
+
+| | raw | gzip |
+|---|---|---|
+| `app.js` | 600 KB | 201 KB |
+| `chart.js` | 255 KB | 89 KB |
+| `app.css` (two files) | 117 KB | 21 KB |
+| **total** | **972 KB** | **311 KB** |
+
+**There were no caching headers on the build assets at all**, although
+Vite writes a content hash into every filename, so a returning user
+re-fetched the lot on every visit.
+
+Both are fixed in `snippets/clients-static.conf`, included from the two
+app server blocks in `sites-available/clients` and from nowhere else.
+Putting them in the http block in `nginx.conf` would have applied them to
+the nine other production sites on this box, which are not ours to change.
+
+The snippet is kept in this repo at
+[deploy/nginx/clients-static.conf](deploy/nginx/clients-static.conf) so it
+can be rebuilt from scratch. It is **not** copied by `bin/deploy-az1.sh` —
+a release deploy has no business rewriting nginx config. To install or
+update it:
+
+```bash
+scp deploy/nginx/clients-static.conf az1:/tmp/
+ssh az1 'install -m 644 -o root -g root /tmp/clients-static.conf /etc/nginx/snippets/clients-static.conf'
+ssh az1 'nginx -t && systemctl reload nginx'
+```
+
+Each app server block then needs, once, above its `location /`:
+
+```nginx
+include snippets/clients-static.conf;
+```
+
+Confirm it took, on both hostnames:
+
+```bash
+curl -sI -H 'Accept-Encoding: gzip' https://clients.co.tz/admin/build/assets/<hashed>.js | grep -i 'content-encoding\|cache-control'
+```
+
+Net effect, measured on the dashboard:
+
+| | before | after |
+|---|---|---|
+| first load | ~1.1 MB | ~430 KB |
+| repeat load | ~1.1 MB | ~60 KB (the HTML) |
+
+At the ~400 kbit/s a real 3G link delivers, that is about 22 s down to
+about 9 s on a first visit, and down to roughly a second on every visit
+after.
+
+**The one thing not fixed here**: every admin page carries 400–450 KB of
+inline Vue `x-template` blocks in the HTML itself — more than the
+JavaScript bundle, gzipping to about 50 KB, and uncacheable because it
+arrives inside the page. That is Krayin's architecture, not a
+configuration mistake, and moving those templates into a cacheable bundle
+is a refactor of every blade in the admin package. Worth knowing before
+anyone wonders why a page is still 60 KB after all of the above.
+
 ### Never reload nginx blind
 
 nginx on this box serves nine other production sites. Always:

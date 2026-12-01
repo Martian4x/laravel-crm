@@ -47,8 +47,39 @@
         vite()->set(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'])
     }}
 
+    {{--
+        AZIMIO 9.6.4: Inter still comes from Google, but it no longer costs
+        two cold connections on the critical path.
+
+        `preconnect` on both hosts opens the DNS lookup and TLS handshake
+        in parallel with parsing the rest of this head, instead of after
+        the stylesheet request discovers it needs them. On a Tanzanian
+        mobile link that is roughly two round trips -- half a second --
+        taken off first text paint.
+
+        The weight axis is narrowed from the full `100..900` to `300..700`,
+        which is every weight this app actually uses: one `font-light`,
+        then normal, medium, semibold and bold.
+
+        `font-inter` in the Tailwind config now carries a real fallback
+        stack, so a link too slow or too blocked to deliver Inter renders
+        in Roboto on Android rather than in the browser's default serif.
+        Self-hosting the woff2 would remove the foreign host entirely and
+        is the remaining win here; it needs a font binary in the repo.
+    --}}
     <link
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap"
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    />
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    />
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&display=swap"
         rel="stylesheet"
     />
 

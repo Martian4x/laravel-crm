@@ -197,8 +197,13 @@ Work through the phases in order — each item is scoped to be done (and tested)
       address — per tenant, en/sw) printed in the quote PDF header. Quotes already
       carry a `tax_amount` field for the VAT line.
       **Pending refinement: auto-calculate 18% VAT toggle on the quote form.**
-- [ ] 5.6 **Low-bandwidth friendliness**: audit page weight, lazy-load dashboards,
-      make the app usable on 3G; test on low-end Android (most users are mobile).
+- [x] 5.6 **Low-bandwidth friendliness**: audited in 9.6.4. A cold dashboard
+      load was ~1.1 MB; it is ~430 KB now, and ~60 KB on a return visit.
+      nginx was compressing HTML and nothing else and sent no caching headers
+      for the hashed build assets; the dashboard's eight panels each fetched
+      on mount whether or not they were on screen; and three foreign hosts
+      had to answer before a page finished drawing. **Still open: a human
+      click-through on a real low-end Android**, which is part of 7.11.
 - [x] 5.7 **Swahili-first defaults**: tenant locale chosen at onboarding (CLI defaults
       to `sw`, panel pre-selects Kiswahili); users inherit tenant locale.
       Refined in 9.6.3: one date format everywhere a user reads one, and Carbon's
@@ -394,6 +399,12 @@ scoped to be done one by one, in the suggested order at the end.
       first tenant's record is invisible.
       Worth doing before any real customer, because the failures it would
       catch are the kind that make a CRM feel broken rather than throw.
+      **Do the pass on a real low-end Android on a mobile link**, which also
+      discharges the last open part of 5.6: 9.6.4 measured and cut the page
+      weight, but nobody has yet held the thing in their hand on 3G. Watch
+      for the dashboard panels filling in as you scroll (9.6.4), and for
+      quote and activity forms where a date picker or a long datagrid row
+      is the first thing to feel wrong on a small screen.
       as a tenant admin (carried over from 6.1 — automated smoke covers page
       rendering, not every mutation path).
 
@@ -1536,4 +1547,42 @@ an API secret the tenant may not have kept.
       - Deliberately left ISO: console output, cache keys, the quote PDF **filename**
         (slashes are illegal in filenames), and the SMS log / opt-out **CSV exports**
         (ISO sorts correctly and Excel parses it).
-- [ ] 9.6.4 5.6 low-bandwidth audit.
+- [x] 9.6.4 **5.6 low-bandwidth audit** — the app on a Tanzanian mobile link.
+      Measured on the dashboard, the page every user lands on after signing in.
+      - **nginx was compressing the HTML and nothing else.** `nginx.conf` has
+        `gzip on` but `gzip_types` commented out, and that directive's built-in
+        default is `text/html` alone — so 972 KB of JavaScript and CSS went over
+        the wire raw where gzip gets it to 311 KB. There were also **no caching
+        headers at all** on build assets whose filenames already contain a
+        content hash, so a returning user re-fetched every byte.
+        Both fixed in `snippets/clients-static.conf`, included from the app's
+        two server blocks **and nowhere else** — the same lines in `nginx.conf`
+        would have changed how the nine other sites on that box are served.
+      - **Three foreign hosts on the hot path**, all of them upstream's, all of
+        them for packages already sitting in `node_modules`: the Chart.js funnel
+        plugin from `cdn.jsdelivr.net` on every dashboard load, the flatpickr
+        dark theme from `npmcdn.com` on every dark-mode page, and Google Fonts.
+        The first two are bundled now. Bundling the funnel plugin also closed a
+        three-way version drift — a vendored Chart.js 4.4.0 in the source tree,
+        a CDN tag pinned at 4.2.1, 4.2.5 installed — so what was tested locally
+        was never what production ran.
+      - **Inter still comes from Google**, but with `preconnect` on both hosts,
+        the weight axis narrowed from `100..900` to the `300..700` the app
+        actually uses, and — the real bug — a **fallback stack**. `inter:
+        ['Inter']` meant a slow or blocked font left the whole app in the
+        browser's default serif; Roboto now leads the fallbacks, because the
+        target device is a low-end Android that already has it.
+      - **The dashboard fetched eight panels on mount.** On a phone one of them
+        is on screen. They now load when they come near the viewport
+        (`plugins/when-visible.js`, 300px early), falling back to loading
+        immediately where there is no `IntersectionObserver` or no element to
+        observe — a panel with no data is a worse failure than an eager one.
+        Each panel remembers the last filters it was told about, so one
+        scrolled to after the date range changed asks for the chosen range
+        rather than the default.
+      - **Deliberately not done**: self-hosting Inter, which needs a font
+        binary in the repo; TinyMCE from `cdnjs`, which only loads on the mail
+        and email-template screens; and the 400–450 KB of inline Vue templates
+        every admin page carries in its HTML — more than the JS bundle, and
+        uncacheable, but that is Krayin's architecture rather than a mistake,
+        and unpicking it means touching every blade in the admin package.

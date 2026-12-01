@@ -31,7 +31,28 @@ module.exports = {
             },
 
             fontFamily: {
-                inter: ['Inter'],
+                /**
+                 * AZIMIO 9.6.4: `['Inter']` on its own meant that a link
+                 * too slow or too blocked to deliver the Google font fell
+                 * all the way through to the browser default -- Times New
+                 * Roman -- so the whole app rendered in a serif until the
+                 * webfont arrived, if it ever did. `display=swap` makes
+                 * that fallback the first thing a user sees.
+                 *
+                 * Roboto leads the fallbacks because the target device is
+                 * a low-end Android, where it is already installed and is
+                 * the closest match to Inter's metrics.
+                 */
+                inter: [
+                    'Inter',
+                    'Roboto',
+                    'system-ui',
+                    '-apple-system',
+                    '"Segoe UI"',
+                    '"Helvetica Neue"',
+                    'Arial',
+                    'sans-serif',
+                ],
                 icon: ['icomoon']
             }
         },

@@ -82,15 +82,14 @@
 
     @pushOnce('scripts')
 
+        {{--
+            AZIMIO 9.6.4: the funnel plugin used to load from
+            cdn.jsdelivr.net right here. It is bundled into chart.js now,
+            so the dashboard reaches no foreign host at all.
+        --}}
         <script
             type="module"
             src="{{ vite()->asset('js/chart.js') }}"
-        >
-        </script>
-
-        <script
-            type="module"
-            src="https://cdn.jsdelivr.net/npm/chartjs-chart-funnel@4.2.1/build/index.umd.min.js"
         >
         </script>
 

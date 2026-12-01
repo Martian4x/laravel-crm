@@ -107,6 +107,7 @@ import VeeValidate from "./plugins/vee-validate";
 import CreateElement from "./plugins/createElement";
 import Draggable from "./plugins/draggable";
 import VueCal from "./plugins/vue-cal";
+import WhenVisible from "./plugins/when-visible";
 
 [
     Admin,
@@ -117,6 +118,7 @@ import VueCal from "./plugins/vue-cal";
     Flatpickr,
     VeeValidate,
     VueCal,
+    WhenVisible,
 ].forEach((plugin) => app.use(plugin));
 
 /**

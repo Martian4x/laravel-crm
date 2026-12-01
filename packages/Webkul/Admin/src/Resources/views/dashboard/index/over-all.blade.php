@@ -193,6 +193,9 @@
 
             data() {
                 return {
+                    // AZIMIO 9.6.4: the date range the panel should ask for.
+                    filters: {},
+
                     report: [],
 
                     isLoading: true,
@@ -202,9 +205,20 @@
             },
 
             mounted() {
-                this.getStats({});
+                /**
+                 * AZIMIO 9.6.4: deferred until this panel is near the
+                 * viewport -- see plugins/when-visible.js. `filters` is
+                 * remembered so a panel scrolled to after the date range
+                 * was changed asks for the range the user chose, not the
+                 * default one.
+                 */
+                this.$whenVisible(() => this.getStats(this.filters));
 
-                this.$emitter.on('reporting-filter-updated', this.getStats);
+                this.$emitter.on('reporting-filter-updated', (filters) => {
+                    this.filters = filters;
+
+                    this.getStats(filters);
+                });
             },
 
             methods: {
