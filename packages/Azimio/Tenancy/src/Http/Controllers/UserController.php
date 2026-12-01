@@ -2,6 +2,7 @@
 
 namespace Azimio\Tenancy\Http\Controllers;
 
+use Azimio\Messaging\Rules\PlausiblePhone;
 use Azimio\Tenancy\Models\Tenant;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Hash;
@@ -63,8 +64,8 @@ class UserController extends Controller
             'password'  => 'required|min:6',
             'tenant_id' => 'required|integer|exists:tenants,id',
             'role_id'   => 'required|integer',
-            'phone'     => 'nullable|string|max:32',
-            'phone2'    => 'nullable|string|max:32',
+            'phone'     => ['nullable', 'string', 'max:32', new PlausiblePhone],
+            'phone2'    => ['nullable', 'string', 'max:32', new PlausiblePhone],
             'locale'    => 'nullable|in:'.implode(',', array_keys(config('app.available_locales'))),
             'status'    => 'nullable|boolean',
         ]);
@@ -118,8 +119,8 @@ class UserController extends Controller
             'email'     => 'required|email|unique:users,email,'.$user->id,
             'tenant_id' => 'nullable|integer|exists:tenants,id',
             'role_id'   => 'required|integer',
-            'phone'     => 'nullable|string|max:32',
-            'phone2'    => 'nullable|string|max:32',
+            'phone'     => ['nullable', 'string', 'max:32', new PlausiblePhone],
+            'phone2'    => ['nullable', 'string', 'max:32', new PlausiblePhone],
             'locale'    => 'nullable|in:'.implode(',', array_keys(config('app.available_locales'))),
             'status'    => 'nullable|boolean',
         ]);

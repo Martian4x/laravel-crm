@@ -42,6 +42,9 @@
                     ::label="attribute.name"
                     v-model="contactNumber['value']"
                     ::disabled="isDisabled"
+                    {{-- AZIMIO 9.6.1: show the expected local format before
+                         the user guesses wrong, rather than only after. --}}
+                    :placeholder="trans('messaging::app.phone.hint')"
                 />
 
                 <div class="relative">

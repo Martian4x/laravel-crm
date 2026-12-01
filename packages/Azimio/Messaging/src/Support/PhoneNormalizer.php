@@ -17,10 +17,19 @@ use Azimio\Messaging\Enums\PhoneRejection;
  * they are already unambiguous: a CRM holding Kenyan or Ugandan contacts
  * must not have them rejected.
  *
+ * Two entry points, two questions: normalize() for "can we send an SMS to
+ * this?" and normalizeContact() for "may a user store this?". See the
+ * constants below for why those differ.
+ *
  * NOTE: the WhatsApp deep-link helper in the inline phone Blade component
  * is a browser-side copy of the same two rules (strip non-digits, turn a
  * leading 0 into the country code). It cannot call this class, since it
  * runs in the user's browser. THIS is canonical; keep that one in step.
+ *
+ * The browser-side VALIDATION rule (9.6.1) is a copy of the same shape, but
+ * it is not asked to keep the figures in step by hand: Azimio's
+ * phone-validation.blade.php hands it the country code, national length and
+ * leading digits from here at render time.
  */
 final class PhoneNormalizer
 {
@@ -36,9 +45,42 @@ final class PhoneNormalizer
      * Landlines (2x) cannot receive SMS, so they are rejected rather than
      * silently charged for.
      */
-    private const TZ_MOBILE_FIRST_DIGITS = ['6', '7'];
+    public const TZ_MOBILE_FIRST_DIGITS = ['6', '7'];
 
+    /**
+     * What a CONTACT FIELD may hold, which is a different question (9.6.1).
+     *
+     * A Tanzanian firm's office number starts 2x. It cannot receive an SMS,
+     * but refusing to let a CRM store it would be absurd — so the contact
+     * field accepts it and the sender still refuses to text it. The asymmetry
+     * is the point: `normalize()` answers "can we send to this?",
+     * `normalizeContact()` answers "may a user store this?".
+     */
+    public const TZ_CONTACT_FIRST_DIGITS = ['6', '7', '2'];
+
+    /**
+     * "Can we send an SMS to this?" — rejects landlines.
+     */
     public function normalize(string $raw): PhoneNumber
+    {
+        return $this->resolve($raw, self::TZ_MOBILE_FIRST_DIGITS);
+    }
+
+    /**
+     * "May a user store this in a contact field?" — accepts landlines.
+     *
+     * Shares every digit-handling rule with normalize() by construction
+     * rather than by a comment asking someone to keep two copies in step.
+     */
+    public function normalizeContact(string $raw): PhoneNumber
+    {
+        return $this->resolve($raw, self::TZ_CONTACT_FIRST_DIGITS);
+    }
+
+    /**
+     * @param  string[]  $allowedFirstDigits
+     */
+    private function resolve(string $raw, array $allowedFirstDigits): PhoneNumber
     {
         $trimmed = trim($raw);
 
@@ -78,7 +120,7 @@ final class PhoneNormalizer
                 );
             }
 
-            if (! in_array($national[0], self::TZ_MOBILE_FIRST_DIGITS, true)) {
+            if (! in_array($national[0], $allowedFirstDigits, true)) {
                 return PhoneNumber::rejected($raw, PhoneRejection::NotMobile);
             }
         }

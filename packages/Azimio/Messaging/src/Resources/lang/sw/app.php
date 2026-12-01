@@ -5,6 +5,11 @@ return [
 
     'compose-body' => 'Ujumbe',
 
+    'phone' => [
+        'invalid' => 'Weka namba ya Tanzania kama 0712 345 678, au namba kamili ya kimataifa inayoanza na +.',
+        'hint'    => 'mf. 0712 345 678',
+    ],
+
     'workflow' => [
         'send-sms-to-person' => 'Tuma SMS kwa mwasiliani',
         'batch-name'         => 'Mtiririko: :title',

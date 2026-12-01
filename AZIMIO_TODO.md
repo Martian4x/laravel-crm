@@ -178,8 +178,8 @@ Work through the phases in order — each item is scoped to be done (and tested)
 
 - [x] 5.1 **Click-to-call**: every contact number in the shared inline-phone component
       (persons, orgs, leads, warehouses) renders as a `tel:` link.
-      **Pending refinement: TZ-format (07XX/06XX) client-side validation rule and a
-      +255 input prefix — the current `phone` vee-validate rule is generic.**
+      Refined in 9.6.1: the generic `phone` rule is overridden with a Tanzanian one,
+      enforced server-side too, and the field shows the expected local format.
 - [x] 5.2 **WhatsApp v1**: a "WA" deep link (`wa.me`) next to each contact number;
       local 0-prefixed numbers auto-convert to +255 international format.
       **Later: WhatsApp Business Cloud API (template sends, conversation logging)
@@ -1466,7 +1466,26 @@ an API secret the tenant may not have kept.
 
 ### 9.6 Carried forward
 
-- [ ] 9.6.1 5.1 refinement: TZ-format (07XX/06XX) client-side rule, +255 prefix.
+- [x] 9.6.1 5.1 refinement: TZ-format (07XX/06XX) client-side rule, +255 prefix.
+      Krayin's `phone` rule accepted any run of digits ("1" passed) and ran only in
+      the browser, so nothing checked the format on the way into the database.
+      - Browser rule overridden globally at `admin.layout.vue-app-mount.before`,
+        which fires after every component's inline script but before `app.mount()`.
+        No upstream Vue component was touched; its figures (country code, national
+        length, leading digits) are injected from `PhoneNormalizer` at render time
+        rather than hardcoded, so the mirror cannot drift.
+      - Server-side `PlausiblePhone` added to `AttributeForm`'s `phone` branch —
+        one rule covering persons, organizations, leads and warehouses — and to the
+        9.3 staff `phone`/`phone2` fields.
+      - A contact field now accepts a **landline** (02x) while the SMS sender still
+        refuses to text one. Both come out of `PhoneNormalizer`, via `normalize()`
+        and `normalizeContact()`, so the two cannot be quietly aligned.
+      - Numbers are **not** rewritten on save: both sides of an opt-out comparison
+        already run through `PhoneNormalizer`, so canonicalising would buy no
+        correctness and would silently edit customer data.
+      - Open: production holds one legacy number with a digit missing (8 national
+        digits). It is unreachable by SMS as it stands, and editing that contact now
+        requires fixing it.
 - [ ] 9.6.2 5.5 refinement: auto-calculate 18% VAT toggle on the quote form.
 - [ ] 9.6.3 5.7 refinement: audit date display for `dd/mm/yyyy` consistency.
 - [ ] 9.6.4 5.6 low-bandwidth audit.

@@ -109,6 +109,8 @@
                                             ::rules="getValidation"
                                             :label="trans('admin::app.common.custom-attributes.contact')"
                                             v-model="contactNumber.value"
+                                            {{-- AZIMIO 9.6.1: expected local format. --}}
+                                            :placeholder="trans('messaging::app.phone.hint')"
                                         />
 
                                         <div class="relative">

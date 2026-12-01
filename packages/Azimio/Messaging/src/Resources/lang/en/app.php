@@ -5,6 +5,15 @@ return [
 
     'compose-body' => 'Message',
 
+    /**
+     * Phase 9.6.1. Shown by both the server rule and the browser rule, so
+     * a typo reads the same whichever caught it.
+     */
+    'phone' => [
+        'invalid' => 'Enter a Tanzanian number such as 0712 345 678, or a full international number starting with +.',
+        'hint'    => 'e.g. 0712 345 678',
+    ],
+
     'workflow' => [
         'send-sms-to-person' => 'Send SMS to contact',
         'batch-name'         => 'Workflow: :title',

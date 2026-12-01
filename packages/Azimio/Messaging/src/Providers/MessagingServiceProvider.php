@@ -15,6 +15,7 @@ use Azimio\Messaging\Support\PhoneNormalizer;
 use Azimio\Messaging\Support\SegmentCounter;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Notifications\ChannelManager;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\ServiceProvider;
@@ -122,6 +123,25 @@ class MessagingServiceProvider extends ServiceProvider
     protected function registerListeners(): void
     {
         $this->registerNotificationChannel();
+
+        $this->registerPhoneValidation();
+    }
+
+    /**
+     * Tighten the browser-side phone rule for Tanzania (9.6.1).
+     *
+     * Krayin's own `phone` rule accepts any run of digits, and its docblock
+     * invites an override. Rendering the override at this hook — which fires
+     * after @stack('scripts') but before app.mount() — redefines the rule
+     * for every phone field in the admin, present and future, without
+     * editing an upstream Vue component.
+     */
+    protected function registerPhoneValidation(): void
+    {
+        Event::listen(
+            'admin.layout.vue-app-mount.before',
+            fn ($manager) => $manager->addTemplate('messaging::admin.phone-validation')
+        );
     }
 
     /**

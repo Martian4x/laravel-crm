@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\Http\Requests;
 
+use Azimio\Messaging\Rules\PlausiblePhone;
 use Illuminate\Foundation\Http\FormRequest;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Attribute\Repositories\AttributeValueRepository;
@@ -76,9 +77,20 @@ class AttributeForm extends FormRequest
                     $attribute->code.'.*.label'   => $attribute->is_required ? 'required' : 'nullable',
                 ];
             } elseif ($attribute->type == 'phone') {
+                /**
+                 * AZIMIO 9.6.1: a phone attribute gets a format rule, as the
+                 * email branch above already does. Upstream checked the
+                 * format only in the browser, so anything that was not the
+                 * form — the API, an import, a crafted POST — could store
+                 * "asdf" as a phone number.
+                 *
+                 * PlausiblePhone accepts Tanzanian mobile and landline
+                 * numbers however they are spelled, and a foreign number
+                 * that is already unambiguous.
+                 */
                 $validations = [
                     $attribute->code              => [$attribute->is_required ? 'required' : 'nullable'],
-                    $attribute->code.'.*.value'   => [$attribute->is_required ? 'required' : 'nullable'],
+                    $attribute->code.'.*.value'   => [$attribute->is_required ? 'required' : 'nullable', new PlausiblePhone],
                     $attribute->code.'.*.label'   => $attribute->is_required ? 'required' : 'nullable',
                 ];
             } else {
