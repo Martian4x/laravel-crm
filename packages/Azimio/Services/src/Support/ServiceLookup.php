@@ -52,6 +52,13 @@ class ServiceLookup
             // Services default to one unit; the seller edits the quantity
             // on the line, exactly as for a product.
             'quantity'    => 1,
+            // 9.6.2: so the quote form's VAT toggle can skip an exempt
+            // service. Products carry no such flag and the form treats a
+            // missing one as taxable, which is why this is the only place
+            // it needs to be sent. The server checks the service record
+            // again when it does the sum, so this is a preview, not the
+            // authority.
+            'is_taxable'  => (bool) $service->is_taxable,
             'created_at'  => $service->created_at,
             'updated_at'  => $service->updated_at,
         ])->all();

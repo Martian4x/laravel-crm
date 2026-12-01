@@ -1486,6 +1486,27 @@ an API secret the tenant may not have kept.
       - Open: production holds one legacy number with a digit missing (8 national
         digits). It is unreachable by SMS as it stands, and editing that contact now
         requires fixing it.
-- [ ] 9.6.2 5.5 refinement: auto-calculate 18% VAT toggle on the quote form.
+- [x] 9.6.2 5.5 refinement: auto-calculate 18% VAT toggle on the quote form.
+      - **Rate is tenant config**, not a constant: Configuration → General → Company
+        Information → *VAT rate (%)*, defaulting to 18 and next to the VRN. Nonsense
+        (negative, >100, text) falls back to 18 rather than producing a confident
+        wrong total.
+      - The switch **defaults on only for a tenant holding a VRN** — a business
+        without one may not charge VAT — and otherwise says where to set one.
+      - An **exempt service** (9.4 `is_taxable`) picks up no VAT. Products carry no
+        such flag and are taxable. VAT is charged on the amount *after* discount.
+      - The applied rate is recorded per line in `tax_percent`, a column upstream has
+        always had and never written, so a reprint still says 18% after the tenant
+        changes the rate. The PDF's tax line names the rate it was raised at.
+      - **Totals are now computed server-side** from the saved line items, on
+        `quote.create.after` / `quote.update.after` — so no upstream repository was
+        touched. Previously `sub_total`, `tax_amount` and `grand_total` were stored
+        exactly as the browser posted them, which is not good enough for a figure a
+        customer is asked to pay.
+      - Fixed in passing, both consequences of that: the form added
+        `adjustment_amount` **once per line item** (a three-line quote with a 10,000
+        adjustment was overstated by 20,000), and the edit form hardcoded
+        `adjustmentAmount: 0`, so opening a quote and saving it discarded its
+        adjustment.
 - [ ] 9.6.3 5.7 refinement: audit date display for `dd/mm/yyyy` consistency.
 - [ ] 9.6.4 5.6 low-bandwidth audit.

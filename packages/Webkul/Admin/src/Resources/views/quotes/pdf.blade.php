@@ -415,7 +415,22 @@
                             </tr>
         
                             <tr>
-                                <td>@lang('admin::app.quotes.index.pdf.tax')</td>
+                                {{--
+                                    AZIMIO 9.6.2: name the rate the quote
+                                    was raised at, taken from the lines
+                                    rather than from current configuration
+                                    so a reprint still matches the copy the
+                                    customer holds.
+                                --}}
+                                @php($vatRateLabel = app(\Azimio\Tenancy\Support\Vat::class)->rateLabelOnQuote($quote))
+
+                                <td>
+                                    @if ($vatRateLabel)
+                                        @lang('azimio::app.quotes.vat-line', ['rate' => $vatRateLabel])
+                                    @else
+                                        @lang('admin::app.quotes.index.pdf.tax')
+                                    @endif
+                                </td>
                                 <td>-</td>
                                 <td>{!! core()->formatBasePrice($quote->tax_amount, true) !!}</td>
                             </tr>

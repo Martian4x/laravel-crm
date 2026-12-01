@@ -2147,6 +2147,9 @@ return [
                         'title'      => 'Company Information',
                         'title-info' => 'Company details printed on quotes and documents (TRA compliance).',
                         'vrn'        => 'VRN (VAT Registration Number)',
+
+                        'vat-rate'      => 'VAT rate (%)',
+                        'vat-rate-info' => 'Applied when VAT is switched on for a quote. The standard TRA rate is 18%. Quotes only default to charging VAT when a VRN is set above.',
                     ],
                 ],
 

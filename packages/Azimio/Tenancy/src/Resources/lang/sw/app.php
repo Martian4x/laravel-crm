@@ -1,6 +1,13 @@
 <?php
 
 return [
+    'quotes' => [
+        'apply-vat'        => 'Ongeza VAT kwa :rate%',
+        'apply-vat-hint'   => 'Hujaza kodi kwa kila mstari. Bado unaweza kuhariri mstari.',
+        'apply-vat-no-vrn' => 'Weka VRN kwenye Mipangilio → Jumla → Taarifa za Kampuni ili kutoza VAT.',
+        'vat-line'         => 'VAT (:rate%)',
+    ],
+
     'onboarding' => [
         'title'             => 'Kamilisha usanidi wa :company',
         'progress'          => ':done kati ya :total zimekamilika',

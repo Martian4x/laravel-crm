@@ -13,6 +13,7 @@ use Azimio\Tenancy\Http\Controllers\UserController;
 use Azimio\Tenancy\Http\Controllers\VerifyEmailController;
 use Azimio\Tenancy\Http\Middleware\EnsureSuperAdmin;
 use Azimio\Tenancy\Http\Middleware\IdentifyTenant;
+use Azimio\Tenancy\Listeners\RecalculateQuoteTotals;
 use Azimio\Tenancy\Listeners\ScopeDataGridToTenant;
 use Azimio\Tenancy\Models\Tenant;
 use Azimio\Tenancy\TenantManager;
@@ -89,6 +90,18 @@ class TenancyServiceProvider extends ServiceProvider
         Event::listen('admin.dashboard.index.header.after', function ($manager) {
             $manager->addTemplate('azimio::partials.onboarding');
         });
+
+        /**
+         * 9.6.2: recompute a quote's totals from its saved line items.
+         *
+         * Upstream stores whatever the browser posted as sub_total,
+         * tax_amount and grand_total. A document carrying a TRA VAT line
+         * should not take the customer's figure on trust from the form, so
+         * the sum is done here instead. These two events fire after the
+         * items are written, which is the first point the sum can be made.
+         */
+        Event::listen('quote.create.after', RecalculateQuoteTotals::class);
+        Event::listen('quote.update.after', RecalculateQuoteTotals::class);
 
         $this->propagateTenantToQueue();
 

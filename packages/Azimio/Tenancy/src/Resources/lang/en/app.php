@@ -1,6 +1,16 @@
 <?php
 
 return [
+    /**
+     * 9.6.2 — the VAT toggle on the quote form.
+     */
+    'quotes' => [
+        'apply-vat'          => 'Add VAT at :rate%',
+        'apply-vat-hint'     => 'Fills each line\'s tax. You can still edit a line.',
+        'apply-vat-no-vrn'   => 'Set a VRN under Configuration → General → Company Information to charge VAT.',
+        'vat-line'           => 'VAT (:rate%)',
+    ],
+
     'onboarding' => [
         'title'             => 'Finish setting up :company',
         'progress'          => ':done of :total done',

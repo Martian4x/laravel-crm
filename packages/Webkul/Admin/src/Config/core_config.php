@@ -62,6 +62,19 @@ return [
                 'title' => 'admin::app.configuration.index.general.general.company-info.vrn',
                 'type'  => 'text',
             ], [
+                /**
+                 * AZIMIO 9.6.2: the rate the quote form applies when VAT is
+                 * switched on. Sits next to the VRN because the two belong
+                 * together — the quote form only defaults to charging VAT
+                 * when a VRN is present.
+                 */
+                'name'       => 'vat_rate',
+                'title'      => 'admin::app.configuration.index.general.general.company-info.vat-rate',
+                'info'       => 'admin::app.configuration.index.general.general.company-info.vat-rate-info',
+                'type'       => 'text',
+                'default'    => 18,
+                'validation' => 'nullable|numeric|min:0|max:100',
+            ], [
                 'name'  => 'phone',
                 'title' => 'admin::app.configuration.index.general.general.company-info.phone',
                 'type'  => 'text',

@@ -2147,6 +2147,9 @@ return [
                         'title'      => 'Taarifa za Kampuni',
                         'title-info' => 'Taarifa za kampuni zinazochapishwa kwenye nukuu za bei na nyaraka (uzingatiaji wa TRA).',
                         'vrn'        => 'VRN (Namba ya Usajili wa VAT)',
+
+                        'vat-rate'      => 'Kiwango cha VAT (%)',
+                        'vat-rate-info' => 'Hutumika pale VAT inapowashwa kwenye nukuu. Kiwango cha kawaida cha TRA ni 18%. Nukuu huwasha VAT kiotomatiki tu pale VRN imewekwa hapo juu.',
                     ],
                 ],
 

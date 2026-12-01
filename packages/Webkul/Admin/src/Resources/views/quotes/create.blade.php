@@ -385,6 +385,9 @@
                             <p>@{{ discountAmount }}</p>
                         </div>
 
+                        {{-- AZIMIO 9.6.2: VAT switch. --}}
+                        @include('azimio::partials.quote-vat-toggle')
+
                         <div class="flex w-full justify-between gap-x-5">
                             @lang('admin::app.quotes.create.total-tax', ['symbol' => core()->currencySymbol(config('app.currency'))])
 
@@ -623,6 +626,15 @@
                     return {
                         adjustmentAmount: 0,
 
+                        /**
+                         * AZIMIO 9.6.2. The switch starts on only for a
+                         * tenant holding a VRN — a business without one may
+                         * not charge VAT.
+                         */
+                        applyVat: @json(app(\Azimio\Tenancy\Support\Vat::class)->appliesByDefault()),
+
+                        vatRate: @json(app(\Azimio\Tenancy\Support\Vat::class)->rate()),
+
                         products: [{
                             'id': null,
                             'product_id': null,
@@ -631,8 +643,32 @@
                             'price': 0,
                             'discount_amount': 0,
                             'tax_amount': 0,
+                            'is_taxable': true,
                         }],
                     }
+                },
+
+                watch: {
+                    /**
+                     * AZIMIO 9.6.2: keep each line's tax in step with the
+                     * switch. Watching the lines deeply covers price,
+                     * quantity and discount edits as well as lines being
+                     * added or removed.
+                     *
+                     * syncVat() assigns only when the figure actually
+                     * changes, so this deep watcher cannot drive itself.
+                     */
+                    applyVat() {
+                        this.syncVat();
+                    },
+
+                    products: {
+                        deep: true,
+
+                        handler() {
+                            this.syncVat();
+                        },
+                    },
                 },
 
                 computed: {
@@ -686,14 +722,57 @@
                         let total = 0;
 
                         this.products.forEach(product => {
-                            total += parseFloat(product.price * product.quantity) + parseFloat(product.tax_amount) - parseFloat(product.discount_amount) + parseFloat(this.adjustmentAmount);
+                            total += parseFloat(product.price * product.quantity) + parseFloat(product.tax_amount) - parseFloat(product.discount_amount);
                         });
 
-                        return total;
+                        /**
+                         * AZIMIO 9.6.2: the adjustment adjusts the QUOTE,
+                         * not each line. It used to be added inside the
+                         * loop above, so a three-line quote applied it
+                         * three times.
+                         */
+                        return total + parseFloat(this.adjustmentAmount || 0);
                     },
                 },
 
                 methods: {
+                    /**
+                     * AZIMIO 9.6.2: fill each line's tax at the tenant's rate.
+                     *
+                     * Switching VAT OFF deliberately leaves the figures
+                     * where they are rather than zeroing them: a seller who
+                     * typed a tax by hand should not lose it to a stray
+                     * click. Clearing a line is still one edit away.
+                     *
+                     * This is a preview. RecalculateQuoteTotals does the
+                     * same sum server-side on what was actually saved, and
+                     * that is the figure the customer sees.
+                     *
+                     * @returns {void}
+                     */
+                    syncVat() {
+                        if (! this.applyVat) {
+                            return;
+                        }
+
+                        this.products.forEach(product => {
+                            // Services may be exempt (9.4). Products carry
+                            // no such flag, so a missing one means taxable.
+                            const exempt = product.is_taxable === false;
+
+                            const base = (parseFloat(product.price) || 0) * (parseInt(product.quantity) || 0)
+                                - (parseFloat(product.discount_amount) || 0);
+
+                            const tax = (exempt || base <= 0)
+                                ? 0
+                                : Math.round(base * this.vatRate) / 100;
+
+                            if ((parseFloat(product.tax_amount) || 0) !== tax) {
+                                product.tax_amount = tax;
+                            }
+                        });
+                    },
+
                     /**
                      * Add a new product.
                      *
@@ -709,6 +788,7 @@
                             price: 0,
                             discount_amount: 0,
                             tax_amount: 0,
+                            is_taxable: true,
                         });
                     },
 
@@ -794,6 +874,12 @@
                         this.product.quantity = result.quantity ?? 1;
                         this.product.discount_amount = 0;
                         this.product.tax_amount = 0;
+                        /**
+                         * AZIMIO 9.6.2: a service may be VAT-exempt and
+                         * says so in the lookup payload. A product carries
+                         * no such flag, so an absent one means taxable.
+                         */
+                        this.product.is_taxable = result.is_taxable ?? true;
                     },
 
                     /**
