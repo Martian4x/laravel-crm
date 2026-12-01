@@ -2,6 +2,7 @@
 
 namespace Webkul\Automation\Helpers\Entity;
 
+use Azimio\Tenancy\Support\DateFormat;
 use Carbon\Carbon;
 use Webkul\Attribute\Repositories\AttributeRepository;
 use Webkul\Automation\Repositories\WebhookRepository;
@@ -177,7 +178,10 @@ abstract class AbstractEntity
                     if ($entity->{$attribute['id']}) {
                         $value = ! is_object($entity->{$attribute['id']})
                             ? Carbon::parse($entity->{$attribute['id']})
-                            : $entity->{$attribute['id']}->format('D M d, Y');
+                            // AZIMIO 9.6.3: this value is substituted into
+                            // workflow emails and SMS, so it reaches the
+                            // customer. Was "Tue Nov 24, 2026".
+                            : $entity->{$attribute['id']}->format(DateFormat::DATE);
                     } else {
                         $value = 'N/A';
                     }
@@ -188,7 +192,7 @@ abstract class AbstractEntity
                     if ($entity->{$attribute['id']}) {
                         $value = ! is_object($entity->{$attribute['id']})
                             ? Carbon::parse($entity->{$attribute['id']})
-                            : $entity->{$attribute['id']}->format('D M d, Y H:i A');
+                            : $entity->{$attribute['id']}->format(DateFormat::DATE_TIME);
                     } else {
                         $value = 'N/A';
                     }

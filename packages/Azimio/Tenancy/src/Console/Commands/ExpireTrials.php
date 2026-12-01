@@ -3,6 +3,7 @@
 namespace Azimio\Tenancy\Console\Commands;
 
 use Azimio\Tenancy\Models\Tenant;
+use Azimio\Tenancy\Support\DateFormat;
 use Illuminate\Console\Command;
 
 /**
@@ -50,8 +51,11 @@ class ExpireTrials extends Command
             $tenant->forceFill([
                 'status'            => Tenant::STATUS_SUSPENDED,
                 'suspended_at'      => now(),
+                // 9.6.3: this reason is shown to a user, so it reads in
+                // the Tanzanian form. The console line above stays ISO —
+                // that is a sysadmin surface, where ISO is the convention.
                 'suspension_reason' => trans('azimio::app.tenants.trial-expired-reason', [
-                    'date' => $tenant->trial_ends_at->toDateString(),
+                    'date' => DateFormat::date($tenant->trial_ends_at),
                 ]),
             ])->save();
         }

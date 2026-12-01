@@ -3,6 +3,7 @@
 namespace Azimio\Tenancy;
 
 use Azimio\Tenancy\Models\Tenant;
+use Azimio\Tenancy\Support\DateFormat;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -50,7 +51,8 @@ class TenantEraser
         if ($remaining > 0) {
             return trans('azimio::app.tenants.delete-blocked-grace', [
                 'days' => $remaining,
-                'date' => $this->eligibleAt($tenant)->toDateString(),
+                // 9.6.3: user-facing message, so the Tanzanian form.
+                'date' => DateFormat::date($this->eligibleAt($tenant)),
             ]);
         }
 

@@ -17,7 +17,9 @@ use Azimio\Tenancy\Listeners\RecalculateQuoteTotals;
 use Azimio\Tenancy\Listeners\ScopeDataGridToTenant;
 use Azimio\Tenancy\Models\Tenant;
 use Azimio\Tenancy\TenantManager;
+use Carbon\Carbon;
 use Illuminate\Console\Scheduling\Schedule;
+use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Queue\Events\JobFailed;
 use Illuminate\Queue\Events\JobProcessed;
@@ -102,6 +104,24 @@ class TenancyServiceProvider extends ServiceProvider
          */
         Event::listen('quote.create.after', RecalculateQuoteTotals::class);
         Event::listen('quote.update.after', RecalculateQuoteTotals::class);
+
+        /**
+         * 9.6.3: give Carbon the same locale as the app.
+         *
+         * Nothing ever did. Carbon defaults to English and stays there, so
+         * a Swahili tenant reading its own SMS log saw "3 hours ago" under
+         * a page of Swahili — and `translatedFormat` would have given
+         * English month names anywhere it was used.
+         *
+         * Laravel dispatches LocaleUpdated on every setLocale(), so one
+         * listener covers the admin middleware, queued jobs restoring
+         * tenant context, and the console, without editing any of them.
+         */
+        Event::listen(LocaleUpdated::class, function (LocaleUpdated $event) {
+            Carbon::setLocale($event->locale);
+        });
+
+        Carbon::setLocale($this->app->getLocale());
 
         $this->propagateTenantToQueue();
 

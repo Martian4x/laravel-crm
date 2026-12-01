@@ -2243,6 +2243,8 @@ return [
     ],
 
     'dashboard' => [
+        'week'  => 'Wiki',
+
         'index' => [
             'title' => 'Dashibodi',
 

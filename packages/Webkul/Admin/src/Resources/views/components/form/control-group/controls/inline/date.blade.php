@@ -37,7 +37,8 @@
                     :style="{ 'text-align': position }"
                 >
                     <span class="cursor-pointer truncate rounded">
-                        @{{ valueLabel ? valueLabel : inputValue.length > 20 ? inputValue.substring(0, 20) + '...' : inputValue }}
+                        {{-- AZIMIO 9.6.3: displayValue renders the ISO value as dd/mm/yyyy. --}}
+                        @{{ valueLabel ? valueLabel : displayValue }}
                     </span> 
 
                     <!-- Tooltip -->
@@ -174,11 +175,37 @@
             watch: {
                 /**
                  * Watch the value prop.
-                 * 
-                 * @param {String} newValue 
+                 *
+                 * @param {String} newValue
                  */
                 value(newValue) {
                     this.inputValue = newValue;
+                },
+            },
+
+            computed: {
+                /**
+                 * AZIMIO 9.6.3: the date as a person reads it.
+                 *
+                 * The value itself stays ISO — it is what the hidden input
+                 * submits and what the server validates — so only the
+                 * rendering changes.
+                 *
+                 * Computed from inputValue rather than handed in as a prop
+                 * on purpose: a prop would go stale the moment the user
+                 * edited the date inline, leaving the old date on screen
+                 * until the page was reloaded.
+                 *
+                 * @returns {String}
+                 */
+                displayValue() {
+                    if (! this.inputValue) {
+                        return '';
+                    }
+
+                    const parts = String(this.inputValue).match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+                    return parts ? `${parts[3]}/${parts[2]}/${parts[1]}` : this.inputValue;
                 },
             },
 

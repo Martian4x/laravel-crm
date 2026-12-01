@@ -56,8 +56,20 @@
                         disable: this.disable ?? [],
                         minDate: this.minDate ?? '',
                         maxDate: this.maxDate ?? '',
-                        altFormat: "Y-m-d",
-                        dateFormat: "Y-m-d",
+                        /**
+                         * AZIMIO 9.6.3: show the Tanzanian form, submit ISO.
+                         *
+                         * altInput was never switched on, so altFormat did
+                         * nothing and the user both read and typed
+                         * "2026-11-24". With it on, flatpickr renders a
+                         * second visible input in altFormat and keeps the
+                         * real one in dateFormat — so the posted value and
+                         * the ^\d{4}-\d{2}-\d{2}$ rule behind it are
+                         * unchanged.
+                         */
+                        altInput: true,
+                        altFormat: "{{ \Azimio\Tenancy\Support\DateFormat::PICKER }}",
+                        dateFormat: "{{ \Azimio\Tenancy\Support\DateFormat::ISO }}",
                         weekNumbers: true,
 
                         onChange: function(selectedDates, dateStr, instance) {

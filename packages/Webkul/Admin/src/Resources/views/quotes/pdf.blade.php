@@ -259,7 +259,8 @@
                                 </b>
 
                                 <span>
-                                    {{ core()->formatDate($quote->created_at, 'd-m-Y') }}
+                                    {{-- AZIMIO 9.6.3: was 'd-m-Y'; dashes where every other surface now uses slashes. --}}
+                                    {{ core()->formatDate($quote->created_at, \Azimio\Tenancy\Support\DateFormat::DATE) }}
                                 </span>
                             </td>
 
@@ -281,7 +282,7 @@
                                 </b>
 
                                 <span>
-                                    {{ core()->formatDate($quote->expired_at, 'd-m-Y') }}
+                                    {{ core()->formatDate($quote->expired_at, \Azimio\Tenancy\Support\DateFormat::DATE) }}
                                 </span>
                             </td>
                         </tr>

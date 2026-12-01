@@ -2243,6 +2243,9 @@ return [
     ],
 
     'dashboard' => [
+        // AZIMIO 9.6.3: chart axis label, previously a bare English literal.
+        'week'  => 'Week',
+
         'index' => [
             'title' => 'Dashboard',
 

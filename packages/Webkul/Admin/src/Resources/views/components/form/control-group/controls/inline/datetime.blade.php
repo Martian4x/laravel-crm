@@ -37,7 +37,8 @@
                     :style="{ 'text-align': position }"
                 >
                     <span class="cursor-pointer truncate rounded">
-                        @{{ valueLabel ? valueLabel : inputValue.length > 20 ? inputValue.substring(0, 20) + '...' : inputValue }}
+                        {{-- AZIMIO 9.6.3: displayValue renders the ISO value as dd/mm/yyyy HH:mm. --}}
+                        @{{ valueLabel ? valueLabel : displayValue }}
                     </span>
 
                     <!-- Tooltip -->
@@ -179,6 +180,33 @@
                  */
                 value(newValue) {
                     this.inputValue = newValue;
+                },
+            },
+
+            computed: {
+                /**
+                 * AZIMIO 9.6.3: see the date control — the stored value
+                 * stays ISO, only the rendering is local, and it is
+                 * computed so an inline edit does not leave a stale date
+                 * on screen.
+                 *
+                 * @returns {String}
+                 */
+                displayValue() {
+                    if (! this.inputValue) {
+                        return '';
+                    }
+
+                    const parts = String(this.inputValue)
+                        .match(/^(\d{4})-(\d{2})-(\d{2})[T ]?(\d{2}:\d{2})?/);
+
+                    if (! parts) {
+                        return this.inputValue;
+                    }
+
+                    const date = `${parts[3]}/${parts[2]}/${parts[1]}`;
+
+                    return parts[4] ? `${date} ${parts[4]}` : date;
                 },
             },
 

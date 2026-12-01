@@ -2,6 +2,7 @@
 
 namespace Webkul\Attribute\Repositories;
 
+use Azimio\Tenancy\Support\DateFormat;
 use Carbon\Carbon;
 use Illuminate\Container\Container;
 use Illuminate\Http\UploadedFile;
@@ -235,9 +236,13 @@ class AttributeValueRepository extends Repository
 
                 break;
 
+            // AZIMIO 9.6.3: these labels are read by users — they are what
+            // an activity entry says a field was changed to. They were
+            // "Tue Nov 24, 2026" and "Tue Nov 24, 2026 03:20 PM": English
+            // weekday, English month, English meridiem, on a Swahili page.
             case 'date':
                 if ($value) {
-                    $label = Carbon::parse($value)->format('D M d, Y');
+                    $label = Carbon::parse($value)->format(DateFormat::DATE);
                 } else {
                     $label = null;
                 }
@@ -246,7 +251,7 @@ class AttributeValueRepository extends Repository
 
             case 'datetime':
                 if ($value) {
-                    $label = Carbon::parse($value)->format('D M d, Y H:i A');
+                    $label = Carbon::parse($value)->format(DateFormat::DATE_TIME);
                 } else {
                     $label = null;
                 }
@@ -255,7 +260,7 @@ class AttributeValueRepository extends Repository
 
             default:
                 if ($value instanceof Carbon) {
-                    $label = $value->format('D M d, Y H:i A');
+                    $label = $value->format(DateFormat::DATE_TIME);
                 } else {
                     $label = $value;
                 }

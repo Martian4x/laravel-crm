@@ -2,6 +2,7 @@
 
 namespace Webkul\Core;
 
+use Azimio\Tenancy\Support\DateFormat;
 use Carbon\Carbon;
 use Illuminate\Support\Collection;
 use Webkul\Core\Repositories\CoreConfigRepository;
@@ -168,7 +169,17 @@ class Core
      *
      * @return string
      */
-    public function formatDate($date, $format = 'd M Y h:iA')
+    /**
+     * AZIMIO 9.6.3: the default was 'd M Y h:iA' — "24 Nov 2026 03:20PM".
+     * Both the month name and the AM/PM are English, and this is the
+     * formatter every data grid falls back to, so English leaked onto
+     * Swahili screens in a dozen places at once. The numeric Tanzanian
+     * form reads the same in either language.
+     *
+     * Changing the default here fixes every caller that did not ask for a
+     * specific format; the few that did were updated individually.
+     */
+    public function formatDate($date, $format = DateFormat::DATE_TIME)
     {
         return Carbon::parse($date)->format($format);
     }

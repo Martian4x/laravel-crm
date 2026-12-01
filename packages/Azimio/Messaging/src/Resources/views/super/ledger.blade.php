@@ -84,7 +84,8 @@
                             <td class="px-4 py-2">{{ number_format($entry->balance_after) }}</td>
                             <td class="px-4 py-2 text-xs">{{ $entry->createdBy?->name ?? '—' }}</td>
                             <td class="px-4 py-2 text-xs">{{ $entry->note }}</td>
-                            <td class="px-4 py-2 text-xs text-gray-500">{{ $entry->created_at?->toDayDateTimeString() }}</td>
+                            {{-- 9.6.3: was toDayDateTimeString() — "Tue, Nov 24, 2026 3:20 PM". --}}
+                            <td class="px-4 py-2 text-xs text-gray-500">{{ \Azimio\Tenancy\Support\DateFormat::dateTime($entry->created_at) }}</td>
                         </tr>
                     @empty
                         <tr>

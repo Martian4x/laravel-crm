@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\DataGrids\Quote;
 
+use Azimio\Tenancy\Support\DateFormat;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
 use Webkul\Contact\Repositories\PersonRepository;
@@ -162,7 +163,9 @@ class QuoteDataGrid extends DataGrid
             'searchable' => false,
             'sortable'   => true,
             'filterable' => true,
-            'closure'    => fn ($row) => core()->formatDate($row->expired_at, 'd M Y'),
+            // AZIMIO 9.6.3: was 'd M Y' — an English month name on a grid
+            // a Swahili tenant reads.
+            'closure'    => fn ($row) => core()->formatDate($row->expired_at, DateFormat::DATE),
         ]);
 
         $this->addColumn([

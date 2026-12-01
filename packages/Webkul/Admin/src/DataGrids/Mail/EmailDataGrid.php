@@ -2,6 +2,7 @@
 
 namespace Webkul\Admin\DataGrids\Mail;
 
+use Azimio\Tenancy\Support\DateFormat;
 use Carbon\Carbon;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -129,10 +130,15 @@ class EmailDataGrid extends DataGrid
             'filterable'      => true,
             'filterable_type' => 'date_range',
             'sortable'        => true,
+            /**
+             * AZIMIO 9.6.3: time for today, date otherwise — the mail-list
+             * convention, kept. Only the formats change: 'h:i A' carried an
+             * English AM/PM and 'M d' an English month name.
+             */
             'closure'         => function ($row) {
                 return Carbon::parse($row->created_at)->isToday()
-                    ? Carbon::parse($row->created_at)->format('h:i A')
-                    : Carbon::parse($row->created_at)->format('M d');
+                    ? Carbon::parse($row->created_at)->format('H:i')
+                    : Carbon::parse($row->created_at)->format('d/m');
             },
         ]);
     }

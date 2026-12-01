@@ -56,7 +56,10 @@
                         disable: this.disable ?? [],
                         minDate: this.minDate ?? '',
                         maxDate: this.maxDate ?? '',
-                        altFormat: "Y-m-d H:i:S",
+                        // AZIMIO 9.6.3: as the date picker — read in the
+                        // Tanzanian form, submit the ISO value unchanged.
+                        altInput: true,
+                        altFormat: "d/m/Y H:i",
                         dateFormat: "Y-m-d H:i:S",
                         enableTime: true,
                         time_24hr: true,

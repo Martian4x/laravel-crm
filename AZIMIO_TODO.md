@@ -201,7 +201,8 @@ Work through the phases in order — each item is scoped to be done (and tested)
       make the app usable on 3G; test on low-end Android (most users are mobile).
 - [x] 5.7 **Swahili-first defaults**: tenant locale chosen at onboarding (CLI defaults
       to `sw`, panel pre-selects Kiswahili); users inherit tenant locale.
-      **Pending: audit date display format for `dd/mm/yyyy` consistency.**
+      Refined in 9.6.3: one date format everywhere a user reads one, and Carbon's
+      locale now follows the app's.
 - [x] 5.8 **Tanzania regions**: all 31 mikoa seeded into `country_states`
       (migration `2026_07_22_000005`) — address forms now show a region dropdown when
       country = Tanzania. **Districts/wards deferred (needs a maintained dataset;
@@ -1508,5 +1509,31 @@ an API secret the tenant may not have kept.
         adjustment was overstated by 20,000), and the edit form hardcoded
         `adjustmentAmount: 0`, so opening a quote and saving it discarded its
         adjustment.
-- [ ] 9.6.3 5.7 refinement: audit date display for `dd/mm/yyyy` consistency.
+- [x] 9.6.3 5.7 refinement: audit date display for `dd/mm/yyyy` consistency.
+      The audit found **four display formats in use at once** plus several English
+      literals on screens a Swahili tenant reads. The rule now written down in
+      `Azimio\Tenancy\Support\DateFormat`:
+      **ISO (`Y-m-d`) for machines** — form values, validation, query strings,
+      filenames, CSV exports. **`dd/mm/yyyy` for people** — anything rendered or
+      printed. Numeric by design: no month name means nothing to translate.
+      - `core()->formatDate` default was `d M Y h:iA` ("24 Nov 2026 03:20PM").
+        Changing that one default fixed every data grid that did not name a format.
+      - Also fixed: the quote PDF (`d-m-Y`, dashes), the quote grid's expiry column
+        (`d M Y`), the mail list (`h:i A` / `M d`), activity entries' attribute
+        labels (`D M d, Y H:i A`), workflow email/SMS placeholders (same), dashboard
+        chart axes (`M d`, `M Y`, and **"Week" as a bare English literal** — now a
+        translated key), and the super-admin ledger (`toDayDateTimeString()`).
+      - **Date attributes displayed raw ISO** — a user read "2026-11-24". The inline
+        date/datetime controls now compute the display themselves. Computed, not
+        passed in as a prop: a prop goes stale the moment the user edits inline.
+      - **Pickers**: flatpickr had `altInput` switched off, so `altFormat` did
+        nothing and users read and typed ISO. With it on, the user sees `24/11/2026`
+        while the form still posts `2026-11-24`, so the `^\d{4}-\d{2}-\d{2}$` rule
+        behind it is untouched. Verified end to end, including an inline edit.
+      - **Carbon's locale was never set.** A Swahili tenant read "3 hours ago" in its
+        own SMS log. Now follows the app locale via `LocaleUpdated`, which covers the
+        middleware, queued jobs and console without editing any of them.
+      - Deliberately left ISO: console output, cache keys, the quote PDF **filename**
+        (slashes are illegal in filenames), and the SMS log / opt-out **CSV exports**
+        (ISO sorts correctly and Excel parses it).
 - [ ] 9.6.4 5.6 low-bandwidth audit.

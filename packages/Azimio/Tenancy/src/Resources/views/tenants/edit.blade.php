@@ -107,7 +107,8 @@
                         <p class="mt-1 text-xs text-red-700">
                             @lang('azimio::app.tenants.suspended-because', [
                                 'reason' => $tenant->suspension_reason,
-                                'when'   => $tenant->suspended_at?->toDayDateTimeString() ?? '—',
+                                {{-- 9.6.3: was toDayDateTimeString(), which is English. --}}
+                                'when'   => \Azimio\Tenancy\Support\DateFormat::dateTime($tenant->suspended_at) ?: '—',
                             ])
                         </p>
                     @endif

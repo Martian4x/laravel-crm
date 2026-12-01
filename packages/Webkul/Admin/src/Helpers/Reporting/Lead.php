@@ -467,17 +467,24 @@ class Lead extends AbstractReporting
      */
     protected function formatDateForLabel(Carbon $date, string $period): string
     {
+        /**
+         * AZIMIO 9.6.3: chart axis labels. These were "Nov 24", "Week 48,
+         * 2026" and "Nov 2026" — English month names, and "Week" as a bare
+         * English literal with no translation at all, on a dashboard a
+         * Swahili tenant reads. Numeric labels need no translation; the
+         * one word that does now has a key.
+         */
         switch ($period) {
             case 'day':
-                return $date->format('M d');
+                return $date->format('d/m');
             case 'week':
-                return 'Week '.$date->format('W, Y');
+                return trans('admin::app.dashboard.week').' '.$date->format('W, Y');
             case 'month':
-                return $date->format('M Y');
+                return $date->format('m/Y');
             case 'year':
                 return $date->format('Y');
             default:
-                return $date->format('M d');
+                return $date->format('d/m');
         }
     }
 }
