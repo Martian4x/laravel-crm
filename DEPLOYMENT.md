@@ -456,6 +456,8 @@ on disk — the deploy keeps the last five.
 
 | Release | Commit | Contents |
 |---|---|---|
+| `20261206183701` | `4887cf2e` | 9.6.4 follow-up — two unused Google fonts dropped from the signed-out pages |
+| `20261206183131` | `b263b78a` | 9.6.1–9.6.4 — TZ phone format, VAT toggle, one date format, low-bandwidth assets. No migrations. |
 | `20261124065008` | `42fb35f2` | 9.4.2 — services sellable on quotes (`quote_items.service_id`) |
 | `20261124045933` | `9388e046` | 9.1–9.4.1 — attribute repair, company/staff fields, Services module, SMS credential retention |
 | `20261120031121` | — | cPanel data migration cutover |
@@ -728,6 +730,28 @@ ssh az1 'nginx -t && systemctl reload nginx'
    to the new model. If upstream added **new DataGrids**, they are covered
    automatically by the wildcard listener.
 5. Run `./vendor/bin/pest` — the isolation suite is the tenancy safety net.
+
+## Production cannot send email
+
+> **Open as of 2026-12-06.** `shared/.env` on az1 has `MAIL_HOST=mailhog`
+> and `MAIL_PORT=1025` — the Homestead development mail catcher, carried
+> over at the cPanel cutover on 2026-11-20 and never changed. There is no
+> such host on az1, so every send fails with `getaddrinfo for mailhog
+> failed` and the exception is logged. 24 of them in `laravel.log`, the
+> most recent on the morning of 2026-12-06.
+>
+> Nothing has ever been delivered from production. What that breaks:
+>
+> - **Company registration.** 7.2 gates every admin route on an activated
+>   tenant, and activation happens by opening a signed link sent by email.
+>   A customer who registers themselves cannot get in at all.
+> - **Password resets.**
+> - **Quote emails and workflow emails.**
+>
+> Fixing it needs real SMTP credentials (or an API key for a provider) put
+> into `shared/.env`, followed by `php artisan config:cache`. Until then,
+> create tenants with the super-admin panel, which marks them verified
+> without sending anything.
 
 ## Post-deploy checklist
 
