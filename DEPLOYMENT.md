@@ -662,6 +662,29 @@ Confirm it took, on both hostnames:
 curl -sI -H 'Accept-Encoding: gzip' https://clients.co.tz/admin/build/assets/<hashed>.js | grep -i 'content-encoding\|cache-control'
 ```
 
+**Applied on 2026-12-06.** Measured over the wire on `clients.co.tz`
+straight afterwards, on the release that was live at the time:
+
+| asset | raw | gzip |
+|---|---|---|
+| `app-DH864isN.js` | 583,739 | 197,503 |
+| `app-Br56W37N.css` | 79,074 | 14,110 |
+| `app-C2Wq9G4i.css` | 37,331 | 6,878 |
+| `chart-D1u1Dgzh.js` | 205,193 | 71,932 |
+| **total** | **905,337** | **290,423** |
+
+615 KB less per cold load, 68% off. Checked at the same time: SVG is
+compressed and cached; HTML keeps Laravel's `no-cache, private`; a missing
+asset returns 404 with `no-cache, private`, so a stale page asking for a
+deleted hash cannot get Laravel's error page cached for a year.
+
+Checked afterwards against a baseline taken before the reload: all ten
+hostnames on the box return the same status codes, freeradius is on the
+same pid and still bound to 10.0.0.1:1812-1813, and `clients` is the only
+file in `sites-available` that includes the snippet. For what it is worth,
+`azimio.co.tz` has carried its own gzip and one-year immutable config
+since September, so this is the pattern the box already used.
+
 Net effect, measured on the dashboard:
 
 | | before | after |

@@ -1558,6 +1558,10 @@ an API secret the tenant may not have kept.
         Both fixed in `snippets/clients-static.conf`, included from the app's
         two server blocks **and nowhere else** — the same lines in `nginx.conf`
         would have changed how the nine other sites on that box are served.
+        **Applied to production 2026-12-06**: 905 KB of assets down to 290 KB
+        over the wire, all ten hostnames and freeradius unchanged against a
+        baseline taken before the reload. The code half of 9.6.4 is committed
+        but still waiting on a release deploy.
       - **Three foreign hosts on the hot path**, all of them upstream's, all of
         them for packages already sitting in `node_modules`: the Chart.js funnel
         plugin from `cdn.jsdelivr.net` on every dashboard load, the flatpickr
