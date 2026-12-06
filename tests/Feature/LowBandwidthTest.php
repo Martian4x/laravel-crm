@@ -50,6 +50,34 @@ it('keeps the admin layout down to the one documented external host', function (
         ->toEqualCanonicalizing(['fonts.googleapis.com', 'fonts.gstatic.com']);
 });
 
+it('asks for no webfont at all on the pages a signed-out visitor sees', function () use ($adminViews) {
+    /**
+     * Found by checking the deployed login page rather than the source:
+     * the anonymous layout fetched Poppins and DM Serif Display, two
+     * blocking stylesheets that then pulled woff2 files from a second
+     * host — for families nothing in this app has ever named. No
+     * `font-poppins` class, no `font-family` mentioning them, and a
+     * `<body>` with no font class at all, so these pages always rendered
+     * in Tailwind's default sans stack and the downloads were discarded.
+     *
+     * This layout is login, register, forgot and reset password, the
+     * legal pages and the verification notice — everything a prospective
+     * customer loads before they are ever inside the app, and the one
+     * page guaranteed to be a cold cache.
+     */
+    expect(lbHosts($adminViews.'/components/layouts/anonymous.blade.php'))->toBe([]);
+});
+
+it('asks for no webfont on a public web form either', function () {
+    /**
+     * Same two unused families, on the one page in this app a stranger
+     * loads on their own data bundle.
+     */
+    $layout = __DIR__.'/../../packages/Webkul/WebForm/src/Resources/views/components/layouts/index.blade.php';
+
+    expect(lbHosts($layout))->toBe([]);
+});
+
 it('opens the connection to the font host before the stylesheet asks for it', function () use ($adminViews) {
     /**
      * Without preconnect the browser only discovers it needs

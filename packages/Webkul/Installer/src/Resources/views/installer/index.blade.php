@@ -17,15 +17,22 @@
             vite()->set(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'], 'installer')
         }}
 
-        <link
-            href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
-            rel="stylesheet"
-        />
+        {{--
+            AZIMIO 9.6.4: Poppins and DM Serif Display used to be fetched here,
+            two blocking stylesheets from fonts.googleapis.com that then pulled
+            woff2 files from fonts.gstatic.com.
 
-        <link
-            href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap"
-            rel="stylesheet"
-        />
+            Nothing on this page ever used either family. There is no
+            `font-poppins` class and no `font-family` naming them in any
+            stylesheet -- the `<body>` below asks for `font-inter`, which
+            these two links never provided either. Four requests to two
+            foreign hosts, for fonts that were downloaded and discarded.
+
+            Removing them changes nothing on screen. It takes those four
+            requests off the first page a new customer ever loads, on the
+            connection where that costs the most.
+        --}}
+
 
         <link
             type="image/x-icon"

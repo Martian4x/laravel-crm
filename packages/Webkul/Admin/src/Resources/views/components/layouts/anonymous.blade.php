@@ -38,15 +38,22 @@
         vite()->set(['src/Resources/assets/css/app.css', 'src/Resources/assets/js/app.js'])
     }}
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap"
-        rel="stylesheet"
-    />
+    {{--
+        AZIMIO 9.6.4: Poppins and DM Serif Display used to be fetched here,
+        two blocking stylesheets from fonts.googleapis.com that then pulled
+        woff2 files from fonts.gstatic.com.
 
-    <link
-        href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&display=swap"
-        rel="stylesheet"
-    />
+        Nothing on these pages ever used either family. There is no
+        `font-poppins` class, no `font-family` naming them in any
+        stylesheet, and this `<body>` sets no font at all, so the page has
+        always rendered in Tailwind's default sans stack. Four requests to
+        two foreign hosts, for fonts that were downloaded and discarded.
+
+        Removing them changes nothing on screen. It takes those four
+        requests off the first page a new customer ever loads, on the
+        connection where that costs the most.
+    --}}
+
 
     @if ($favicon = core()->getConfigData('general.design.admin_logo.favicon'))
         <link

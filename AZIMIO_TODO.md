@@ -1570,6 +1570,17 @@ an API secret the tenant may not have kept.
         three-way version drift — a vendored Chart.js 4.4.0 in the source tree,
         a CDN tag pinned at 4.2.1, 4.2.5 installed — so what was tested locally
         was never what production ran.
+      - **The login page downloaded two fonts it never used.** Found by
+        checking the deployed page rather than the source, after the first
+        deploy: the anonymous layout — login, register, password reset, the
+        legal pages, the verification notice — fetched Poppins and DM Serif
+        Display, and so did the public web form and the installer. No
+        `font-poppins` class, no `font-family` naming them, and a `<body>`
+        with no font class at all, so every one of those pages rendered in
+        Tailwind's default sans stack and threw the downloads away. Four
+        requests to two foreign hosts, on the first page a new customer ever
+        loads and the one guaranteed to be a cold cache. Removed; nothing
+        changes on screen.
       - **Inter still comes from Google**, but with `preconnect` on both hosts,
         the weight axis narrowed from `100..900` to the `300..700` the app
         actually uses, and — the real bug — a **fallback stack**. `inter:
